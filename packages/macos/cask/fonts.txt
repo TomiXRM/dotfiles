@@ -1,2 +1,0 @@
-font-jetbrains-mono-nerd-font
-font-biz-udgothic

@@ -2,6 +2,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# ~/.Brewfile (dot_Brewfile.tmpl) が変わった時だけ走る。
+# Brewfile: {{ includeTemplate "dot_Brewfile.tmpl" . | sha256sum }}
+
 echo "=== [run_onchange_10_macos_brew] Started at $(date) ==="
 
 if ! command -v brew >/dev/null 2>&1; then
@@ -10,21 +13,8 @@ if ! command -v brew >/dev/null 2>&1; then
   exit 0
 fi
 
-brew_packages=(
-{{- range (splitList "\n" (include "packages/macos/brew/core.txt")) }}
-{{- $line := trim . }}
-{{- if and $line (not (hasPrefix "#" $line)) }}
-  {{ quote $line }}
-{{- end }}
-{{- end }}
-)
-
-if [ "${#brew_packages[@]}" -eq 0 ]; then
-  echo "No macOS brew packages configured."
-  exit 0
-fi
-
-brew update
-echo "Installing macOS brew packages (${#brew_packages[@]}): ${brew_packages[*]}"
-brew install "${brew_packages[@]}"
+# brew bundle は1件ずつ入れ、失敗しても残りを続ける。Homebrew 管理外の app や font が
+# 既にあると、その cask だけ失敗する。apply 全体は止めず、何が入らなかったかは brew の出力に任せる。
+brew bundle install --global --no-upgrade ||
+  echo "一部が入らなかった。上の出力を確認し、直してから brew bundle install --global --no-upgrade を実行する。" >&2
 {{- end -}}

@@ -1,0 +1,39 @@
+# macOS のパッケージ一覧。chezmoi が ~/.Brewfile に置き、
+# run_onchange_10_macos_brew が `brew bundle install --global --no-upgrade` に渡す。
+# 手で反映するときも同じコマンドを使う。
+
+brew "ffmpeg"
+brew "jq"
+brew "ripgrep"
+brew "fd"
+brew "bat"
+brew "fzf"
+brew "zoxide"
+brew "htop"
+brew "imagemagick"
+# imozuru が PDF と YouTube 字幕の取得に使う
+brew "poppler"
+brew "yt-dlp"
+
+brew "gh"
+brew "ghq"
+brew "zellij"
+brew "pixi"
+brew "terminal-notifier"
+brew "cliclick"
+
+cask "visual-studio-code"
+cask "zed"
+cask "google-chrome"
+cask "ghostty"
+cask "openinterminal"
+cask "karabiner-elements"
+cask "prince"
+
+# Ghostty の font-family が要求する2ファミリ (docs/macos.md)
+cask "font-jetbrains-mono-nerd-font"
+cask "font-biz-udgothic"
+{{- if eq (printf "%v" (get (get . "features" | default dict) "kicad" | default false)) "true" }}
+
+cask "kicad"
+{{- end }}

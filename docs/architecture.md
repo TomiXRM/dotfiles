@@ -65,6 +65,8 @@ mise install
 追加ルール:
 
 - package 同期は OS ごとの `run_onchange_*` script で扱う
+- package や plugin の一覧は、ツール自身の manifest を正本にする。script は manifest を標準コマンドに渡すだけにし、一覧の読み込みや導入済み判定を自作しない（macOS は `~/.Brewfile` と `brew bundle`、CLI は mise の `config.toml`、Skill は Skillshare）
+- manifest から復元するコマンドを持たないものだけ `packages/*.txt` と自作の同期を残す（apt、snap、flatpak、herdr と omp の plugin）
 - script は OS ごとに分離し、責務を狭く保つ
 - `mise install` と `cargo install` は標準 apply flow に入れない
 - plain `run_*` が `chezmoi status` で `R` と表示されるのは通常挙動
