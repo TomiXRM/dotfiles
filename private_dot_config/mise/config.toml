@@ -30,6 +30,10 @@ claude = "latest"
 # packages/omp-plugins.txt と run_onchange_38_omp で復元する
 "github:can1357/oh-my-pi" = "latest"
 
+# Agent Skills の同期 — Skill の実体と依存は ~/Dev/skills (tomixrm/skills) が持つ。
+# chezmoi は本体の導入と初回 clone だけを受け持つ (run_once_40_skills)
+"github:runkids/skillshare" = "latest"
+
 # Rust toolchain管理はrustupに一本化(mise未使用)。 `rustup update` で最新化する
 "github:dandavison/delta" = "latest"
 

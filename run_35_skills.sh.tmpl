@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Skill の保管庫 (tomixrm/skills) を初回だけ clone して配る。
+# 以後の更新は chezmoi を通さず、保管庫の scripts/sync と skillshare で行う。
+# clone 済みなら何もしないので、apply のたびに走っても害はない (run_once にしないのは、
+# gh auth login 前や mise install 前に飛ばした回をやり直せるようにするため)。
+
+repo="$HOME/Dev/skills"
+
+if [ -d "$repo/.git" ]; then
+  exit 0
+fi
+
+echo "=== [run_35_skills] Started at $(date) ==="
+
+if ! command -v skillshare >/dev/null 2>&1; then
+  echo "skillshare not found; skipping (mise が入れる: github:runkids/skillshare)."
+  echo "mise install の後に chezmoi apply を再実行する。"
+  exit 0
+fi
+
+if ! gh repo clone tomixrm/skills "$repo"; then
+  echo "tomixrm/skills を clone できなかった。gh auth login の後に chezmoi apply を再実行する。" >&2
+  exit 0
+fi
+
+# 以前 chezmoi が置いていた Skill を退避する。同名が残っていると skillshare は
+# 上書きせず (kept local)、Codex では ~/.agents/skills の新しいものと二重に見える。
+backup="$HOME/.local/state/chezmoi-legacy-skills"
+move_legacy() {
+  local dir="$1" name
+  shift
+  for name in "$@"; do
+    if [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; then
+      mkdir -p "$backup/${dir#"$HOME"/}"
+      mv "$dir/$name" "$backup/${dir#"$HOME"/}/"
+      echo "退避: $dir/$name"
+    fi
+  done
+}
+pixi=(pixi-docker pixi-env-vars pixi-ros2 pixi-ros2-search pixi-storage)
+move_legacy "$HOME/.claude/skills" cosense cross-model-orchestration empirical-prompt-tuning \
+  requirements-business requirements-definition requirements-documents \
+  requirements-system requirements-verify "${pixi[@]}"
+move_legacy "$HOME/.codex/skills" cosense ros2-engineering-skills "${pixi[@]}"
+
+"$repo/scripts/sync"
