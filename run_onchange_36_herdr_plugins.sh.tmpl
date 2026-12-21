@@ -29,8 +29,7 @@ if ! herdr plugin list --json >/dev/null 2>&1; then
   exit 0
 fi
 
-# 導入済みを owner/repo で取得（herdrは plugin update を持たないため、
-# 更新は再インストール。HERDR_PLUGINS_REFRESH=1 で全件入れ直す）
+# 導入済みを owner/repo で取得する。未導入のものだけ入れ、更新は herdr plugin update に任せる
 installed="$(herdr plugin list --json 2>/dev/null | python3 -c "
 import json, sys
 try:
@@ -42,7 +41,6 @@ except Exception:
     pass
 " || true)"
 
-refresh="${HERDR_PLUGINS_REFRESH:-0}"
 
 for spec in "${plugin_specs[@]}"; do
   read -r source ref <<<"$spec"
@@ -51,7 +49,7 @@ for spec in "${plugin_specs[@]}"; do
   # owner/repo/subdir 形式でも owner/repo で照合する
   repo="$(printf '%s\n' "$source" | cut -d/ -f1,2)"
 
-  if [ "$refresh" != "1" ] && printf '%s\n' "$installed" | grep -Fxq "$repo"; then
+  if printf '%s\n' "$installed" | grep -Fxq "$repo"; then
     echo "$source already installed; skipping."
     continue
   fi
@@ -64,4 +62,4 @@ for spec in "${plugin_specs[@]}"; do
   fi
 done
 
-echo "Refresh all plugins with: HERDR_PLUGINS_REFRESH=1 chezmoi apply"
+echo "Update plugins with: herdr plugin update"

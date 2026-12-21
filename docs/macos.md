@@ -5,13 +5,12 @@ macOS 対応は repo 内に構造があり、2026年3月時点で主要フロー
 ## 想定している挙動
 
 - `brew` は事前導入済みを前提にする
-- [run_onchange_10_macos_brew.sh.tmpl](../run_onchange_10_macos_brew.sh.tmpl) が [packages/macos/brew/core.txt](../packages/macos/brew/core.txt) を処理する
+- formula と cask の一覧は [dot_Brewfile.tmpl](../dot_Brewfile.tmpl) に書き、`~/.Brewfile` として配置する
+- [run_onchange_10_macos_brew.sh.tmpl](../run_onchange_10_macos_brew.sh.tmpl) が Brewfile の変更時に `brew bundle install --global --no-upgrade` を実行する。手で反映するときも同じコマンドを使う
 - [run_onchange_15_mise_install.sh.tmpl](../run_onchange_15_mise_install.sh.tmpl) が `mise` を `~/.local/bin/mise` に bootstrap する
 - `git-delta` は Homebrew ではなく [private_dot_config/mise/config.toml](../private_dot_config/mise/config.toml) の `github:dandavison/delta` として `mise install` で入れる
 - Node.js LTS と Codex / Claude Code も [private_dot_config/mise/config.toml](../private_dot_config/mise/config.toml) から `mise install` で入れる
-- [run_onchange_20_macos_cask.sh.tmpl](../run_onchange_20_macos_cask.sh.tmpl) が [packages/macos/cask/core.txt](../packages/macos/cask/core.txt) を処理する
-- [packages/macos/cask/fonts.txt](../packages/macos/cask/fonts.txt) で Ghostty 向けフォントを処理する
-- `features.kicad = true` の時だけ [packages/macos/cask/kicad.txt](../packages/macos/cask/kicad.txt) を追加する
+- `features.kicad = true` の時だけ Brewfile に `kicad` の cask を加える
 - `features.ros2` は macOS では無視する
 - `features.embedded = true` の時、xPack の `arm-none-eabi-gcc` と STM32CubeProgrammer の PATH を shell に追加する
 - `arm-none-eabi-gcc` の version は machine-local data の `[data.embedded] armNoneEabiVersion` で切り替える
@@ -25,11 +24,11 @@ macOS 対応は repo 内に構造があり、2026年3月時点で主要フロー
   `JetBrainsMono Nerd Font Mono` で、取り違えると Ghostty は解決できない `font-family` を
   黙って捨て、次の候補 (`BIZ UDGothic`) が英数字まで担当してしまう
 - 確認は `ghostty +list-fonts` と `ghostty +show-face --string="Hello 日本語"` で行う
-- 再現性のため、macOS では [packages/macos/cask/fonts.txt](../packages/macos/cask/fonts.txt) からフォント cask を入れる
+- 再現性のため、macOS では [dot_Brewfile.tmpl](../dot_Brewfile.tmpl) のフォント cask を入れる
 - 現在の対象:
   - `font-jetbrains-mono-nerd-font`
   - `font-biz-udgothic`
-- フォント install は `chezmoi apply` 側の cask pipeline に寄せる
+- フォント install は `chezmoi apply` 側の `brew bundle` に寄せる
 - Ubuntu 側は同じ2ファミリを [run_onchange_26_ubuntu_fonts.sh.tmpl](../run_onchange_26_ubuntu_fonts.sh.tmpl) で揃える
   (詳細は [docs/ubuntu.md](ubuntu.md) の「4.5. フォント」)
 
@@ -41,7 +40,7 @@ macOS 対応は repo 内に構造があり、2026年3月時点で主要フロー
   - 例: `zed` は既存 `Zed.app` に対する adopt 中に app bundle 内の `xattr` 更新で失敗した
   - `zed` では `/opt/homebrew/bin/zed` のような既存 binary artifact でも install が失敗する
 - `font-biz-udgothic` では `~/Library/Fonts` に既存 font artifact があるだけで install が失敗する
-- 現在の script は cask を 1 件ずつ処理し、Homebrew 管理済みなら skip、Homebrew 管理外の既存 app / font / binary artifact が見つかったら安全のため警告付きで skip する
+- 以前は自作 script が artifact の衝突を調べて skip していた。今は `brew bundle` に任せる。1件ずつ入れて失敗しても残りを続けるので、衝突した cask だけが失敗として表示され、apply は止めない
 - 既存 artifact を Homebrew 管理に寄せたい場合は、その app / font / binary を整理してから `chezmoi apply` を再実行する
 
 ## 検証したいこと
