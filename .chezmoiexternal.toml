@@ -18,23 +18,3 @@
   clone.args = ["--depth", "1"]
   pull.args = ["--ff-only"]
   refreshPeriod = "168h"
-
-# pixi-skills: standalone skills repo, shared by Claude (~/.claude/skills) and
-# Codex (~/.codex/skills) via per-skill symlinks in private_dot_claude/skills/
-# and private_dot_codex/skills/. Single clone, single source of truth, auto-pull.
-[".local/share/pixi-skills"]
-  type = "git-repo"
-  url = "https://github.com/TomiXRM/pixi-skills.git"
-  clone.args = ["--depth", "1"]
-  pull.args = ["--ff-only"]
-  refreshPeriod = "168h"
-
-# ros2-engineering-skills: Claude側はプラグイン(~/.claude/plugins)で入るが、Codexは
-# プラグイン機構を持たないため単独cloneして dot_codex/skills/ からsymlinkする。
-# リポジトリroot直下にSKILL.mdとreferences/があるので、root自体をskillディレクトリとして参照する。
-[".local/share/ros2-engineering-skills"]
-  type = "git-repo"
-  url = "https://github.com/dbwls99706/ros2-engineering-skills.git"
-  clone.args = ["--depth", "1"]
-  pull.args = ["--ff-only"]
-  refreshPeriod = "168h"

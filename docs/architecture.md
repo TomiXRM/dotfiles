@@ -119,6 +119,29 @@ Cosense を使う一部のマシンだけで、全マシンに鍵の復元を強
 > 履歴には暗号化済みファイルが残る。復号鍵（Apple パスワードの
 > 「age key (chezmoi)」）は消さずに保管しておく。
 
+## Agent Skills
+
+Skill の実体と外部 Skill の依存は、この repo ではなく `~/Dev/skills`（`tomixrm/skills`、private）が持つ。PC の設定と Skill では更新頻度が違い、Skill の編集のたびに `chezmoi apply` と PR を通すのが合わなかったため分けた。
+
+この repo が受け持つのは次の2つだけ。
+
+- [Skillshare](https://skillshare.runkids.cc) 本体の導入（mise の `github:runkids/skillshare`）
+- 保管庫の初回 clone と最初の同期（`run_35_skills.sh.tmpl`。clone 済みなら何もしない）
+
+clone には `gh auth login` が要る。未ログインや `mise install` 前の apply では飛ばすので、済ませてから `chezmoi apply` を再実行する。以後の Skill の追加・編集・更新は保管庫側の `scripts/sync` と `skillshare` で行い、chezmoi は使わない。配置先は `~/.claude/skills`（Claude Code）と `~/.agents/skills`（Codex、omp）。
+
+例外は herdr の Skill で、`run_onchange_37_herdr_skill.sh.tmpl` がインストール済みバイナリから書き出す。CLI のバージョンと内容を一致させるためで、保管庫には入れない。
+
+以前この repo が置いていた Skill（`~/.claude/skills` の自作8件と pixi-*、`~/.codex/skills` の symlink）は、初回 clone 時に `~/.local/state/chezmoi-legacy-skills/` へ退避する。`~/.local/share/pixi-skills` と `~/.local/share/ros2-engineering-skills` の clone は消さないので、不要なら手で削除する。
+
+## omp の共有設定
+
+`mise install` で omp を導入した後、`chezmoi apply` を再実行する。`run_onchange_38_omp.sh.tmpl` がプラグイン一覧と表示設定を同期し、`skills.enableClaudeUser` と `skills.enableCodexUser` を有効にする。omp は `~/.claude/skills`、`~/.codex/skills`、`~/.agents/skills` を直接探索するため、skill のコピーや追加 symlink は作らない。
+
+`private_dot_omp/agent/modify_private_mcp.json.tmpl` は `~/.omp/agent/mcp.json` の既存項目を保ちながら Datadog の公開 MCP URL を設定する。認証は omp 側の OAuth で行う。接続認証はマシンごとに必要で、設定の配置だけでは接続成功を意味しない。環境変数を使う MCP の秘密は管理外の `~/.config/ai/secrets.env` に置き、シェルから読み込む。秘密が無くても apply は通る。
+
+`~/.omp` の認証情報、会話履歴、プラグイン実体、キャッシュ、その他のランタイム状態は管理しない。`input` profile では omp、skill、MCP を配置しない。
+
 ## テンプレートと ignore
 
 - file の存在自体を OS で切り替える時は `.chezmoiignore.tmpl` を使う

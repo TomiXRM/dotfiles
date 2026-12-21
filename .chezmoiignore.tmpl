@@ -32,11 +32,10 @@
 !40_ubuntu_gnome_input.sh
 
 # .chezmoiexternal.toml の external は `*`（1階層のみ）にマッチしないため、
-# フルパスで名指しして落とす。ここを忘れると個人の zsh プラグインや skill が
+# フルパスで名指しして落とす。ここを忘れると個人の zsh プラグインが
 # input プロファイルに紛れ込む。
 .zsh/**
 .claude/**
-.local/share/pixi-skills
 
 {{- else -}}
 # ===== full プロファイル（既定） =====
@@ -54,7 +53,7 @@ tmp
 
 ros2_m1_native
 
-# ~/.claude : track ONLY agents/, rules/, skills/, settings.json. Ignore every
+# ~/.claude : track ONLY agents/, rules/, settings.json. Ignore every
 # other direct child of ~/.claude (runtime state, caches, history, sessions,
 # plugins, secrets). `.claude/*` matches one level only, so files under
 # the un-ignored dirs below are kept.
@@ -65,7 +64,6 @@ ros2_m1_native
 .claude/*
 !.claude/agents
 !.claude/rules
-!.claude/skills
 !.claude/settings.json
 
 {{- if eq .chezmoi.os "darwin" }}
