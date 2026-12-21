@@ -2,6 +2,7 @@ name: validate
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -15,7 +16,9 @@ jobs:
       - name: Install dependencies
         run: |
           set -euo pipefail
-          sudo apt-get update
+          # runner に最初から入っている外部リポジトリの障害で update が落ちても、
+          # Ubuntu 本体の一覧は更新されるので続行する。足りなければ次の install が失敗する
+          sudo apt-get update || echo "::warning::apt-get update が失敗した"
           sudo apt-get install -y jq make python3 ripgrep zsh curl
           mkdir -p "$HOME/.local/bin"
           curl -fsLS get.chezmoi.io | sh -s -- -b "$HOME/.local/bin"
