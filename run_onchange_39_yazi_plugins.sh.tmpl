@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ~/.config/yazi/package.toml (ya の manifest 兼 lock) が変わった時と、
+# ya の導入後に走る。固定された revision を入れるだけで、更新はしない。
+# package.toml: {{ include "private_dot_config/yazi/package.toml" | sha256sum }}
+# ya: {{ lookPath "ya" }}
+
+if ! command -v ya >/dev/null 2>&1; then
+  echo "ya not found; run mise install yazi glow, then chezmoi apply."
+  exit 0
+fi
+
+ya pkg install
