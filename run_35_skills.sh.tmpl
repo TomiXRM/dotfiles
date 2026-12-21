@@ -14,8 +14,9 @@ fi
 
 echo "=== [run_35_skills] Started at $(date) ==="
 
-if ! command -v skillshare >/dev/null 2>&1; then
-  echo "skillshare not found; skipping (mise が入れる: github:runkids/skillshare)."
+# mise の shim は config が未配置だと存在しても動かないので、実行できるかで判定する
+if ! skillshare version >/dev/null 2>&1; then
+  echo "skillshare を実行できない; skipping (mise が入れる: github:runkids/skillshare)."
   echo "mise install の後に chezmoi apply を再実行する。"
   exit 0
 fi
@@ -45,4 +46,8 @@ move_legacy "$HOME/.claude/skills" cosense cross-model-orchestration empirical-p
   requirements-system requirements-verify "${pixi[@]}"
 move_legacy "$HOME/.codex/skills" cosense ros2-engineering-skills "${pixi[@]}"
 
-"$repo/scripts/sync"
+if ! "$repo/scripts/sync"; then
+  # clone 済みなので次の apply ではこの script は何もしない。同期は手でやり直す
+  echo "同期に失敗した。原因を直してから $repo/scripts/sync を実行する。" >&2
+  exit 1
+fi
