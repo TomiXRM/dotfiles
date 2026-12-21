@@ -35,6 +35,8 @@ omp の共有 skill・MCP・管理外の状態については [設計メモ](doc
 
 Agent Skills は別リポジトリ（`~/Dev/skills`）で管理します。chezmoi は Skillshare の導入と初回 clone だけを行います（[設計メモ](docs/architecture.md#agent-skills)）。`gh auth login` と `mise install` の後に `chezmoi apply` を再実行してください。
 
+Yazi の終了時の `cd`（`y` / `q`）と Markdown プレビューについては [設計メモ](docs/architecture.md#yazi) を参照。
+
 ## `chezmoi.toml` について
 
 ## プロファイル

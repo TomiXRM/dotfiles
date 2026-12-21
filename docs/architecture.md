@@ -144,6 +144,17 @@ clone には `gh auth login` が要る。未ログインや `mise install` 前�
 
 `~/.omp` の認証情報、会話履歴、プラグイン実体、キャッシュ、その他のランタイム状態は管理しない。`input` profile では omp、skill、MCP を配置しない。
 
+## Yazi
+
+`yazi` と Markdown renderer の `glow` は mise で管理する。`mise install` の後に `chezmoi apply` を再実行すると、`run_onchange_39_yazi_plugins.sh.tmpl` が `ya pkg install` で `package.toml` のプラグインを入れる。`ya` が無い時はスキップし、導入後は再評価する。
+
+- zsh では `y` で起動する。`dot_zshrc.tmpl` の wrapper が `--cwd-file` を読み、`q` で終了すると Yazi の現在ディレクトリへ `cd` する。`Q` ならシェルのディレクトリは変えない
+- `private_dot_config/yazi/yazi.toml` は `.md` / `.markdown` だけを `piper.yazi` 経由で glow に渡す。折り返し幅はプレビュー領域、配色は端末の light / dark に合わせる（判別できない時は dark）
+- プラグインの一覧と固定 revision は `private_dot_config/yazi/package.toml`（`ya` の manifest 兼 lock）が正本。追加は `ya pkg add`、更新は `ya pkg upgrade` で行い、その後 `chezmoi re-add ~/.config/yazi/package.toml` で取り込む。apply は固定された revision を入れるだけで更新しない
+- プラグイン実体とキャッシュは `ya` の管理に任せる
+- `input` profile では Yazi の設定・wrapper・プラグイン導入 script を配置しない
+
+
 ## テンプレートと ignore
 
 - file の存在自体を OS で切り替える時は `.chezmoiignore.tmpl` を使う

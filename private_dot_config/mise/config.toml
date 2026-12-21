@@ -40,6 +40,9 @@ claude = "latest"
 # Terminal file manager
 yazi = "latest"
 
+# Markdown renderer — yazi の Markdown プレビュー (piper.yazi 経由) で使う
+glow = "latest"
+
 # Shell prompt
 starship = "latest"
 
