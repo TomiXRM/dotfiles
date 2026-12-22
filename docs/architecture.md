@@ -65,7 +65,7 @@ mise install
 追加ルール:
 
 - package 同期は OS ごとの `run_onchange_*` script で扱う
-- package や plugin の一覧は、ツール自身の manifest を正本にする。script は manifest を標準コマンドに渡すだけにし、一覧の読み込みや導入済み判定を自作しない（macOS は `~/.Brewfile` と `brew bundle`、CLI は mise の `config.toml`、Skill は Skillshare）
+- package や plugin の一覧は、ツール自身の manifest を正本にする。script は manifest を標準コマンドに渡すだけにし、一覧の読み込みや導入済み判定を自作しない（macOS は `~/.Brewfile` と `brew bundle`、CLI は mise の `config.toml`、Skill と Claude Code の plugin は Skillshare）
 - manifest から復元するコマンドを持たないものだけ `packages/*.txt` と自作の同期を残す（apt、snap、flatpak、herdr と omp の plugin）
 - ツールが実行中に書き換える設定ファイル（`~/.claude/settings.json` の plugin、marketplace、hook など）は chezmoi で上書きしない。`modify_` script は個人の好みのキーだけを足す
 - script は OS ごとに分離し、責務を狭く保つ
@@ -132,6 +132,8 @@ Skill の実体と外部 Skill の依存は、この repo ではなく `~/Dev/sk
 - 保管庫の初回 clone と最初の同期（`run_35_skills.sh.tmpl`。clone 済みなら何もしない）
 
 clone には `gh auth login` が要る。未ログインや `mise install` 前の apply では飛ばすので、済ませてから `chezmoi apply` を再実行する。以後の Skill の追加・編集・更新は保管庫側の `scripts/sync` と `skillshare` で行い、chezmoi は使わない。配置先は `~/.claude/skills`（Claude Code）と `~/.agents/skills`（Codex、omp）。
+
+Claude Code の plugin の一覧も保管庫が持つ（`global/config.yaml`）。保管庫の `scripts/sync` が `~/.config/skillshare/config.yaml` をそこへリンクし、`skillshare plugin sync -g` で足りない plugin を入れる。この repo は plugin の一覧を持たない。
 
 例外は herdr の Skill で、`run_onchange_37_herdr_skill.sh.tmpl` がインストール済みバイナリから書き出す。CLI のバージョンと内容を一致させるためで、保管庫には入れない。
 
