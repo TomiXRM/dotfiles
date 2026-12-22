@@ -64,8 +64,8 @@ validate-toml:
 	@set -eu; \
 	files="$$(rg --files -g '*.toml' || true)"; \
 	for file in $$files; do \
-		echo "$(PYTHON) tomllib $$file"; \
-		$(PYTHON) -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$$file"; \
+		echo "chezmoi fromToml $$file"; \
+		$(CHEZMOI_BIN) execute-template "{{ include \"$$PWD/$$file\" | fromToml | toJson }}" >/dev/null; \
 	done
 
 validate-stage:
