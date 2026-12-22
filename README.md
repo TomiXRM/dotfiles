@@ -1,6 +1,7 @@
 # dotfiles
 
 - 設計: [docs/architecture.md](docs/architecture.md)
+- 何かを足す・更新する手順: [docs/flow.md](docs/flow.md)
 - Ubuntu固有: [docs/ubuntu.md](docs/ubuntu.md)
 - Mac固有: [docs/macos.md](docs/macos.md)
 
