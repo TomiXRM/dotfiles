@@ -124,18 +124,18 @@ Cosense を使う一部のマシンだけで、全マシンに鍵の復元を強
 
 ## Agent Skills
 
-Skill の実体と外部 Skill の依存は、このリポジトリではなく `~/Dev/skills`（`tomixrm/skills`、private）が持つ。PC の設定と Skill では更新頻度が違い、Skill の編集のたびに `chezmoi apply` と PR を通すのが合わなかったため分けた。
+Skill の実体と外部 Skill の依存は、このリポジトリではなく skills リポジトリ（`tomixrm/skills`、private）が持つ。PC の設定と Skill では更新頻度が違い、Skill の編集のたびに `chezmoi apply` と PR を通すのが合わなかったため分けた。
 
 このリポジトリが受け持つのは次の2つだけ。
 
 - [Skillshare](https://skillshare.runkids.cc) 本体のインストール（mise の `github:runkids/skillshare`）
-- `~/Dev/skills` のリポジトリの初回 clone と、それに続く最初の `scripts/sync` の実行（`run_35_skills.sh.tmpl`。clone 済みなら何もしない）
+- skills リポジトリの初回 clone と、それに続く最初の `scripts/sync` の実行（`run_35_skills.sh.tmpl`。clone 先は `~/Dev/skills`。clone 済みなら何もしない）
 
-clone には `gh auth login` が要る。未ログインや `mise install` 前の apply では飛ばすので、済ませてから `chezmoi apply` を再実行する。以後の Skill の追加・編集・更新は `~/Dev/skills` のリポジトリ側の `scripts/sync` と `skillshare` で行い、chezmoi は使わない。配置先は `~/.claude/skills`（Claude Code）と `~/.agents/skills`（Codex、omp）。
+clone には `gh auth login` が要る。未ログインや `mise install` 前の apply では飛ばすので、済ませてから `chezmoi apply` を再実行する。以後の Skill の追加・編集・更新は skills リポジトリ側の `scripts/sync` と `skillshare` で行い、chezmoi は使わない。配置先は `~/.claude/skills`（Claude Code）と `~/.agents/skills`（Codex、omp）。
 
-Claude Code の plugin の一覧も `~/Dev/skills` のリポジトリが持つ（`global/config.yaml`）。`~/Dev/skills` のリポジトリの `scripts/sync` が `~/.config/skillshare/config.yaml` をそこへリンクし、`skillshare plugin sync -g` で足りない plugin をインストールする。このリポジトリは plugin の一覧を持たない。
+Claude Code の plugin の一覧も skills リポジトリが持つ（`global/config.yaml`）。skills リポジトリの `scripts/sync` が `~/.config/skillshare/config.yaml` をそこへリンクし、`skillshare plugin sync -g` で足りない plugin をインストールする。このリポジトリは plugin の一覧を持たない。
 
-例外は herdr の Skill で、`run_onchange_37_herdr_skill.sh.tmpl` がインストール済みバイナリから書き出す。CLI のバージョンと内容を一致させるためで、`~/Dev/skills` のリポジトリには入れない。
+例外は herdr の Skill で、`run_onchange_37_herdr_skill.sh.tmpl` がインストール済みバイナリから書き出す。CLI のバージョンと内容を一致させるためで、skills リポジトリには入れない。
 
 以前このリポジトリが置いていた Skill（`~/.claude/skills` の自作8件と pixi-*、`~/.codex/skills` の symlink）は、初回 clone 時に `~/.local/state/chezmoi-legacy-skills/` へ退避する。`~/.local/share/pixi-skills` と `~/.local/share/ros2-engineering-skills` の clone は消さないので、不要なら手で削除する。
 
