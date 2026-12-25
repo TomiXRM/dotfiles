@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Skill の保管庫 (tomixrm/skills) を初回だけ clone して配る。
-# 以後の更新は chezmoi を通さず、保管庫の scripts/sync と skillshare で行う。
+# Skill のリポジトリ (tomixrm/skills) を初回だけ clone して配る。
+# 以後の更新は chezmoi を通さず、そのリポジトリの scripts/sync と skillshare で行う。
 # clone 済みなら何もしないので、apply のたびに走っても害はない (run_once にしないのは、
 # gh auth login 前や mise install 前に飛ばした回をやり直せるようにするため)。
 

@@ -1,6 +1,6 @@
 # Ubuntu メモ
 
-この文書は Ubuntu 向けの v2 運用メモです。
+このドキュメントは Ubuntu 向けの v2 運用メモです。
 
 2026年3月13日に Ubuntu 実機で検証済みです。
 
@@ -11,7 +11,7 @@
 - shell: `zsh`
 - 入力系: `fcitx5` + `mozc` + `Toshy` + `xremap` GNOME extension
 
-## Ubuntu レイヤ
+## Ubuntu のスクリプトと実行順
 
 ```mermaid
 flowchart TB
@@ -37,13 +37,13 @@ flowchart TB
 
 役割:
 
-- どの Ubuntu マシンにも必要な CLI / system package を揃える
-- `tailscale` や `code` のような third-party package を扱う
+- どの Ubuntu マシンにも必要な CLI / system パッケージを揃える
+- `tailscale` や `code` のようなサードパーティのパッケージを扱う
 
 補足:
 
 - manifest が満たされていれば `apt-get update` をスキップする
-- third-party package は repo 追加済みであることを前提にする
+- サードパーティのパッケージは apt リポジトリ追加済みであることを前提にする
 
 ### 1.5. Default shell
 
@@ -57,7 +57,7 @@ flowchart TB
 
 補足:
 
-- `zsh` は Core apt で導入されるため、shell 設定は Core apt の後に実行する
+- `zsh` は Core apt でインストールされるため、shell 設定は Core apt の後に実行する
 - すでに login shell が `zsh` の時は何もしない
 - shell 変更後はログアウトして入り直す
 
@@ -75,8 +75,8 @@ flowchart TB
 補足:
 
 - `mise install` は引き続き手動実行
-- `git-delta` は apt ではなく [private_dot_config/mise/config.toml](../private_dot_config/mise/config.toml) の `github:dandavison/delta` として `mise install` で入れる
-- Node.js LTS と Codex / Claude Code も [private_dot_config/mise/config.toml](../private_dot_config/mise/config.toml) から `mise install` で入れる
+- `git-delta` は apt ではなく [private_dot_config/mise/config.toml](../private_dot_config/mise/config.toml) の `github:dandavison/delta` として `mise install` でインストールする
+- Node.js LTS と Codex / Claude Code も [private_dot_config/mise/config.toml](../private_dot_config/mise/config.toml) から `mise install` でインストールする
 - `dot_zprofile` が `~/.local/bin` を `PATH` に入れる
 
 ### 3. GUI apt と flatpak
@@ -91,17 +91,17 @@ flowchart TB
 役割:
 
 - `flatpak` など GUI 基盤を揃える
-- `features.kicad = true` の時だけ KiCad を入れる
+- `features.kicad = true` の時だけ KiCad をインストールする
 
 補足:
 
-- apt と flatpak の両方が満たされていれば、update / install をスキップする
+- apt と flatpak の両方が満たされていれば、update / インストールをスキップする
 - flatpak manifest は `<app-id> [supported-flatpak-arch...]` 形式を許す
 - Apple Silicon 上の Ubuntu など `aarch64` 環境では、Flathub が `x86_64` だけ提供している app を skip する
 - `com.google.Chrome` と `com.axosoft.GitKraken` は `x86_64` のみ。`aarch64` では `app.zen_browser.zen` を使う
-- flatpak app の install に失敗しても `chezmoi apply` 全体は止めず、失敗した app を警告として出す
+- flatpak app のインストールに失敗しても `chezmoi apply` 全体は止めず、失敗した app を警告として出す
 
-### 4. snap packages
+### 4. snap パッケージ
 
 管理対象:
 
@@ -110,8 +110,8 @@ flowchart TB
 
 役割:
 
-- apt リポジトリ追加不要で入れられるツールを snap で管理する
-- Ubuntu apt にない `zellij` を入れる
+- apt リポジトリ追加不要でインストールできるツールを snap で管理する
+- Ubuntu apt にない `zellij` をインストールする
 
 補足:
 
@@ -128,15 +128,15 @@ flowchart TB
 役割:
 
 - Ghostty の設定が要求するフォントファミリを Ubuntu 側でも揃える
-- `BIZ UDGothic` を apt (`fonts-morisawa-bizud-gothic`) で入れる
-- `JetBrainsMono Nerd Font Mono` を Nerd Fonts の upstream release から `~/.local/share/fonts` に入れる
+- `BIZ UDGothic` を apt (`fonts-morisawa-bizud-gothic`) でインストールする
+- `JetBrainsMono Nerd Font Mono` を Nerd Fonts の upstream release から `~/.local/share/fonts` にインストールする
 
 補足:
 
 - apt の `fonts-jetbrains-mono` は Nerd Font パッチ版ではなく、ファミリ名が `JetBrains Mono` になるため使わない
-- Nerd Fonts の archive は version 固定 + SHA-256 検証で入れ、`.installed-version` を見て再ダウンロードを避ける
-- version を上げるときは release の `SHA-256.txt` からチェックサムも一緒に更新する
-- フォントを入れた時だけ `fc-cache -f` を走らせる
+- Nerd Fonts の archive はバージョン固定 + SHA-256 検証でインストールし、`.installed-version` を見て再ダウンロードを避ける
+- バージョンを上げるときは release の `SHA-256.txt` からチェックサムも一緒に更新する
+- フォントをインストールした時だけ `fc-cache -f` を走らせる
 - 最後に `fc-list` で Ghostty が要求するファミリ名が解決できるかを検証し、駄目なら警告を出す
   （Ghostty は解決できない `font-family` を黙って捨てて次の候補にフォールバックするため、
   パッケージ名とファミリ名の取り違えに気付きにくい）
@@ -154,14 +154,14 @@ flowchart TB
 - `fcitx5`
 - `fcitx5-mozc`
 - `fcitx5-config-qt`
-- Toshy の install / 状態管理
+- Toshy のインストール / 状態管理
 - xremap GNOME extension の有効化
 
 補足:
 
-- input package が入っていれば `apt-get update` をスキップする
+- input パッケージがインストールされていれば `apt-get update` をスキップする
 - Toshy は `TOSHY_REF` を見て状態を管理する
-- 既存 install が desired ref を満たしていれば再 install しない
+- 既存のインストールが desired ref を満たしていれば再インストールしない
 - GNOME extension の有効化は `run_*` に分け、GUI セッションがある時に再試行できるようにしている
 
 ## 配置される設定ファイル
@@ -174,7 +174,7 @@ flowchart TB
 - [toshy_config.py](../private_dot_config/toshy/toshy_config.py)
 - [extension.js](../private_dot_local/private_share/gnome-shell/extensions/xremap@k0kubun.com/extension.js)
 
-## Feature Flags
+## 機能フラグ
 
 マシンローカルな機能フラグ:
 
@@ -190,14 +190,14 @@ embedded = false
 ### `kicad`
 
 - Ubuntu 任意
-- `true` の時、[packages/ubuntu/flatpak/kicad.txt](../packages/ubuntu/flatpak/kicad.txt) から KiCad を入れる
+- `true` の時、[packages/ubuntu/flatpak/kicad.txt](../packages/ubuntu/flatpak/kicad.txt) から KiCad をインストールする
 
 ### `ros2`
 
 - Ubuntu 任意
-- 通常の `run_onchange` manifest では install しない
+- 通常の `run_onchange` manifest ではインストールしない
 - 生成される shell config で ROS-aware な挙動を有効にする
-- ROS 2 の install 自体は公式手順に従う
+- ROS 2 のインストール自体は公式手順に従う
 
 公式ドキュメント:
 
@@ -211,7 +211,7 @@ embedded = false
 
 重要:
 
-- `features.ros2 = true` だけでは ROS 2 は install されない
+- `features.ros2 = true` だけでは ROS 2 はインストールされない
 - `/opt/ros/*/setup.zsh` が存在する時だけ shell 側で有効化される
 
 ### `embedded`
@@ -219,10 +219,10 @@ embedded = false
 - Ubuntu 任意
 - `dot_zshrc.tmpl` 内では `embeddedEnabled` として扱われる
 - `true` の時、`~/.local/xPacks/@xpack-dev-tools/arm-none-eabi-gcc/${ARM_NONE_EABI_VERSION}/.content/bin` と STM32CubeProgrammer の PATH を追加する
-- toolchain と STM32CubeProgrammer 自体は install しない
-- `arm-none-eabi-gcc` の version は machine-local data の `[data.embedded] armNoneEabiVersion` で切り替える
+- toolchain と STM32CubeProgrammer 自体はインストールしない
+- `arm-none-eabi-gcc` のバージョンは machine-local data の `[data.embedded] armNoneEabiVersion` で切り替える
 
-## Third-party package
+## サードパーティのパッケージ
 
 管理対象:
 
@@ -233,7 +233,7 @@ embedded = false
 - `code`
 - `gh`
 
-公式導入ページ:
+公式インストールページ:
 
 - VS Code: https://code.visualstudio.com/download
 - GitHub CLI: https://github.com/cli/cli/blob/trunk/docs/install_linux.md
@@ -253,9 +253,9 @@ sequenceDiagram
     participant G as GNOME
 
     U->>C: chezmoi apply
-    C-->>U: Ubuntu scripts 完了 (mise 本体を含む)
+    C-->>U: Ubuntu スクリプト完了 (mise 本体を含む)
     U->>M: mise install
-    U->>R: 必要なら公式手順で ROS 2 導入
+    U->>R: 必要なら公式手順で ROS 2 インストール
     U->>G: 必要ならログインし直し / apply 再実行
 ```
 
@@ -263,7 +263,7 @@ sequenceDiagram
 
 1. login shell が変わった場合はログアウトして入り直す
 2. `mise install` を実行する
-   `mise` コマンド自体は `chezmoi apply` で入るので、ここでは runtime だけを揃える
+   `mise` コマンド自体は `chezmoi apply` でインストールされるので、ここでは runtime だけを揃える
 3. `features.ros2 = true` の場合は公式 ROS 2 手順を実行する
 4. xremap extension が有効になっていなければ、GNOME セッションを再起動して `chezmoi apply` を再実行する
 
